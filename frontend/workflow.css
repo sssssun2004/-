@@ -1,0 +1,396 @@
+/**
+ * 工作流设计器样式
+ */
+
+/* 工作流画布 */
+.workflow-canvas {
+    position: relative;
+    width: 100%;
+    height: 600px;
+    background: #F9FAFB;
+    background-image:
+        linear-gradient(#E5E7EB 1px, transparent 1px),
+        linear-gradient(90deg, #E5E7EB 1px, transparent 1px);
+    background-size: 20px 20px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* 工作流节点 */
+.workflow-node {
+    position: absolute;
+    width: 150px;
+    background: white;
+    border: 2px solid #6B7280;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    cursor: move;
+    transition: all 0.2s;
+    z-index: 10;
+}
+
+.workflow-node:hover {
+    box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+}
+
+.workflow-node.selected {
+    border-color: #667EEA;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+}
+
+/* 节点头部 */
+.node-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #6B7280;
+    color: white;
+    border-radius: 6px 6px 0 0;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.node-type {
+    flex: 1;
+}
+
+.node-delete {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+.node-delete:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* 节点主体 */
+.node-body {
+    padding: 12px;
+}
+
+.node-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1F2937;
+    text-align: center;
+}
+
+/* 工作流边 */
+.workflow-edge {
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.workflow-edge line {
+    stroke: #6B7280;
+    stroke-width: 2;
+}
+
+/* 工作流工具栏 */
+.workflow-toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 16px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.workflow-toolbar-section {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.workflow-toolbar-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #6B7280;
+    margin-right: 8px;
+}
+
+/* 节点类型按钮 */
+.node-type-btn {
+    padding: 8px 16px;
+    border: 2px solid #E5E7EB;
+    background: white;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.node-type-btn:hover {
+    border-color: #667EEA;
+    background: #F5F7FF;
+}
+
+.node-type-btn i {
+    font-size: 14px;
+}
+
+.node-type-btn.data-input {
+    border-color: #667EEA;
+    color: #667EEA;
+}
+
+.node-type-btn.ai-model {
+    border-color: #10B981;
+    color: #10B981;
+}
+
+.node-type-btn.processor {
+    border-color: #F59E0B;
+    color: #F59E0B;
+}
+
+.node-type-btn.output {
+    border-color: #1F2937;
+    color: #1F2937;
+}
+
+/* 工作流操作按钮 */
+.workflow-action-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.workflow-action-btn.primary {
+    background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+    color: white;
+}
+
+.workflow-action-btn.primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.workflow-action-btn.success {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    color: white;
+}
+
+.workflow-action-btn.success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}
+
+.workflow-action-btn.danger {
+    background: white;
+    border: 2px solid #EF4444;
+    color: #EF4444;
+}
+
+.workflow-action-btn.danger:hover {
+    background: #FEF2F2;
+}
+
+/* 工作流列表 */
+.workflow-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.workflow-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s;
+    cursor: pointer;
+}
+
+.workflow-card:hover {
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    transform: translateY(-4px);
+}
+
+.workflow-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 12px;
+}
+
+.workflow-card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1F2937;
+    margin-bottom: 4px;
+}
+
+.workflow-card-id {
+    font-size: 12px;
+    color: #6B7280;
+    font-family: monospace;
+}
+
+.workflow-card-status {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.workflow-card-status.draft {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.workflow-card-status.active {
+    background: #D1FAE5;
+    color: #065F46;
+}
+
+.workflow-card-description {
+    font-size: 14px;
+    color: #6B7280;
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+
+.workflow-card-stats {
+    display: flex;
+    gap: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #E5E7EB;
+}
+
+.workflow-card-stat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #6B7280;
+}
+
+.workflow-card-stat i {
+    color: #667EEA;
+}
+
+.workflow-card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.workflow-card-btn {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #E5E7EB;
+    background: white;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.workflow-card-btn:hover {
+    border-color: #667EEA;
+    color: #667EEA;
+}
+
+/* 执行日志 */
+.execution-log {
+    background: #1F2937;
+    color: #F9FAFB;
+    padding: 16px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.execution-log-entry {
+    padding: 4px 0;
+    border-bottom: 1px solid #374151;
+}
+
+.execution-log-entry:last-child {
+    border-bottom: none;
+}
+
+.execution-log-timestamp {
+    color: #9CA3AF;
+    margin-right: 8px;
+}
+
+.execution-log-action {
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.execution-log-action.start {
+    color: #60A5FA;
+}
+
+.execution-log-action.complete {
+    color: #34D399;
+}
+
+.execution-log-action.error {
+    color: #F87171;
+}
+
+/* 进度条 */
+.workflow-progress {
+    width: 100%;
+    height: 8px;
+    background: #E5E7EB;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.workflow-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #667EEA 0%, #764BA2 100%);
+    transition: width 0.3s ease;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .workflow-toolbar {
+        flex-direction: column;
+    }
+
+    .workflow-list {
+        grid-template-columns: 1fr;
+    }
+
+    .workflow-canvas {
+        height: 400px;
+    }
+}

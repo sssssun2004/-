@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作流设计器示例</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="workflow.css">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #1F2937;
+            margin-bottom: 24px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1F2937;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667EEA;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-project-diagram"></i> 工作流设计器示例</h1>
+
+        <!-- 工作流信息 -->
+        <div class="section">
+            <div class="section-title">工作流信息</div>
+            <div class="form-group">
+                <label class="form-label">工作流名称</label>
+                <input type="text" id="workflowName" class="form-input" placeholder="输入工作流名称">
+            </div>
+            <div class="form-group">
+                <label class="form-label">工作流描述</label>
+                <input type="text" id="workflowDescription" class="form-input" placeholder="输入工作流描述">
+            </div>
+        </div>
+
+        <!-- 工作流设计器 -->
+        <div class="section">
+            <div class="section-title">工作流设计</div>
+
+            <!-- 工具栏 -->
+            <div class="workflow-toolbar">
+                <div class="workflow-toolbar-section">
+                    <span class="workflow-toolbar-label">添加节点:</span>
+                    <button class="node-type-btn data-input" onclick="addNodeToCanvas('data_input', '数据输入')">
+                        <i class="fas fa-database"></i> 数据输入
+                    </button>
+                    <button class="node-type-btn ai-model" onclick="addNodeToCanvas('ai_model', 'AI模型')">
+                        <i class="fas fa-brain"></i> AI模型
+                    </button>
+                    <button class="node-type-btn processor" onclick="addNodeToCanvas('processor', '处理器')">
+                        <i class="fas fa-cogs"></i> 处理器
+                    </button>
+                    <button class="node-type-btn output" onclick="addNodeToCanvas('output', '输出')">
+                        <i class="fas fa-file-export"></i> 输出
+                    </button>
+                </div>
+                <div class="workflow-toolbar-section" style="margin-left: auto;">
+                    <button class="workflow-action-btn danger" onclick="clearCanvas()">
+                        <i class="fas fa-trash"></i> 清空
+                    </button>
+                </div>
+            </div>
+
+            <!-- 画布 -->
+            <div id="workflowCanvas" class="workflow-canvas"></div>
+
+            <!-- 操作按钮 -->
+            <div class="btn-group">
+                <button class="workflow-action-btn primary" onclick="saveWorkflow()">
+                    <i class="fas fa-save"></i> 保存工作流
+                </button>
+                <button class="workflow-action-btn success" onclick="runWorkflow()">
+                    <i class="fas fa-play"></i> 运行工作流
+                    </button>
+            </div>
+        </div>
+
+        <!-- 工作流列表 -->
+        <div class="section">
+            <div class="section-title">我的工作流</div>
+            <div id="workflowList" class="workflow-list">
+                <!-- 工作流卡片将在这里动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入脚本 -->
+    <script src="workflow.js"></script>
+    <script>
+        // 初始化
+        const API_BASE_URL = 'http://localhost:8000';
+        let workflowDesigner;
+        let workflowManager;
+        let currentWorkflowId = null;
+
+        // 页面加载完成后初始化
+        window.addEventListener('DOMContentLoaded', function() {
+            // 初始化工作流设计器
+            workflowDesigner = new WorkflowDesigner('workflowCanvas');
+
+            // 初始化工作流管理器
+            workflowManager = new WorkflowManager(API_BASE_URL);
+
+            // 加载工作流列表
+            loadWorkflowList();
+
+            // 添加示例节点
+            addExampleWorkflow();
+        });
+
+        /**
+         * 添加示例工作流
+         */
+        function addExampleWorkflow() {
+            workflowDesigner.addNode('data_input', '图像输入', 100, 200);
+            workflowDesigner.addNode('ai_model', 'ResNet-50', 300, 200);
+            workflowDesigner.addNode('output', '分类结果', 500, 200);
+        }
+
+        /**
+         * 添加节点到画布
+         */
+        function addNodeToCanvas(type, label) {
+            // 在画布中心添加节点
+            const x = 300 + Math.random() * 200;
+            const y = 200 + Math.random() * 100;
+            workflowDesigner.addNode(type, label, x, y);
+        }
+
+        /**
+         * 清空画布
+         */
+        function clearCanvas() {
+            if (confirm('确定要清空画布吗？')) {
+                workflowDesigner.clear();
+            }
+        }
+
+        /**
+         * 保存工作流
+         */
+        async function saveWorkflow() {
+            const name = document.getElementById('workflowName').value;
+            const description = document.getElementById('workflowDescription').value;
+
+            if (!name) {
+                alert('请输入工作流名称');
+                return;
+            }
+
+            const definition = workflowDesigner.getDefinition();
+
+            if (definition.nodes.length === 0) {
+                alert('请至少添加一个节点');
+                return;
+            }
+
+            try {
+                const workflow = await workflowManager.createWorkflow(name, description, definition);
+                alert('工作流保存成功！ID: ' + workflow.workflow_id);
+                currentWorkflowId = workflow.workflow_id;
+                loadWorkflowList();
+            } catch (error) {
+                alert('保存失败: ' + error.message);
+            }
+        }
+
+        /**
+         * 运行工作流
+         */
+        async function runWorkflow() {
+            if (!currentWorkflowId) {
+                alert('请先保存工作流');
+                return;
+            }
+
+            try {
+                const execution = await workflowManager.runWorkflow(currentWorkflowId);
+                alert('工作流已开始执行！执行ID: ' + execution.execution_id);
+
+                // 轮询执行状态
+                pollExecutionStatus(execution.execution_id);
+            } catch (error) {
+                alert('运行失败: ' + error.message);
+            }
+        }
+
+        /**
+         * 轮询执行状态
+         */
+        async function pollExecutionStatus(executionId) {
+            const interval = setInterval(async () => {
+                try {
+                    const execution = await workflowManager.getExecution(executionId);
+
+                    console.log('执行进度:', execution.progress + '%');
+
+                    if (execution.status === 'completed') {
+                        clearInterval(interval);
+                        alert('工作流执行完成！');
+                    } else if (execution.status === 'failed') {
+                        clearInterval(interval);
+                        alert('工作流执行失败: ' + execution.error_message);
+                    }
+                } catch (error) {
+                    console.error('获取执行状态失败:', error);
+                }
+            }, 2000);
+        }
+
+        /**
+         * 加载工作流列表
+         */
+        async function loadWorkflowList() {
+            try {
+                const workflows = await workflowManager.getWorkflows();
+                renderWorkflowList(workflows);
+            } catch (error) {
+                console.error('加载工作流列表失败:', error);
+                document.getElementById('workflowList').innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #6B7280;">
+                        <i class="fas fa-exclamation-circle" style="font-size: 48px; margin-bottom: 16px;"></i>
+                        <p>加载失败: ${error.message}</p>
+                        <p style="font-size: 12px; margin-top: 8px;">请确保已登录并且后端服务正在运行</p>
+                    </div>
+                `;
+            }
+        }
+
+        /**
+         * 渲染工作流列表
+         */
+        function renderWorkflowList(workflows) {
+            const container = document.getElementById('workflowList');
+
+            if (workflows.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #6B7280;">
+                        <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 16px;"></i>
+                        <p>还没有工作流，创建第一个吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = workflows.map(workflow => `
+                <div class="workflow-card">
+                    <div class="workflow-card-header">
+                        <div>
+                            <div class="workflow-card-title">${workflow.name}</div>
+                            <div class="workflow-card-id">${workflow.workflow_id}</div>
+                        </div>
+                        <span class="workflow-card-status ${workflow.status}">${workflow.status}</span>
+                    </div>
+                    <div class="workflow-card-description">
+                        ${workflow.description || '暂无描述'}
+                    </div>
+                    <div class="workflow-card-stats">
+                        <div class="workflow-card-stat">
+                            <i class="fas fa-play-circle"></i>
+                            <span>执行 ${workflow.execution_count} 次</span>
+                        </div>
+                        <div class="workflow-card-stat">
+                            <i class="fas fa-code-branch"></i>
+                            <span>版本 ${workflow.version}</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="workflow-card-btn" onclick="loadWorkflowToCanvas('${workflow.workflow_id}')">
+                            <i class="fas fa-edit"></i> 编辑
+                        </button>
+                        <button class="workflow-card-btn" onclick="runWorkflowById('${workflow.workflow_id}')">
+                            <i class="fas fa-play"></i> 运行
+                        </button>
+                        <button class="workflow-card-btn" onclick="deleteWorkflowById('${workflow.workflow_id}')">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * 加载工作流到画布
+         */
+        async function loadWorkflowToCanvas(workflowId) {
+            try {
+                const workflow = await workflowManager.getWorkflow(workflowId);
+                workflowDesigner.loadDefinition(workflow.definition);
+                document.getElementById('workflowName').value = workflow.name;
+                document.getElementById('workflowDescription').value = workflow.description || '';
+                currentWorkflowId = workflowId;
+                alert('工作流已加载到画布');
+            } catch (error) {
+                alert('加载失败: ' + error.message);
+            }
+        }
+
+        /**
+         * 运行指定工作流
+         */
+        async function runWorkflowById(workflowId) {
+            try {
+                const execution = await workflowManager.runWorkflow(workflowId);
+                alert('工作流已开始执行！执行ID: ' + execution.execution_id);
+                pollExecutionStatus(execution.execution_id);
+            } catch (error) {
+                alert('运行失败: ' + error.message);
+            }
+        }
+
+        /**
+         * 删除工作流
+         */
+        async function deleteWorkflowById(workflowId) {
+            if (!confirm('确定要删除这个工作流吗？')) {
+                return;
+            }
+
+            try {
+                await workflowManager.deleteWorkflow(workflowId);
+                alert('工作流已删除');
+                loadWorkflowList();
+            } catch (error) {
+                alert('删除失败: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

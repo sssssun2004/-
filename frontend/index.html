@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分布式AI管理平台</title>
+    
+    <!-- 字体和图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- 样式 -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="login-page" class="login-container">
+        <div class="login-card">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <div class="logo-text">NeuralFlow</div>
+            </div>
+            
+            <h1 class="login-title">分布式AI管理平台</h1>
+            <p class="login-subtitle">端到端人工智能模型生命周期管理</p>
+            
+            <div class="input-group">
+                <i class="fas fa-user input-icon"></i>
+                <input type="text" class="form-control" id="login-username" value="admin" placeholder="用户名">
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-lock input-icon"></i>
+                <input type="password" class="form-control" id="login-password" value="admin123" placeholder="密码">
+            </div>
+            
+            <button class="btn-primary" onclick="login()">
+                <i class="fas fa-sign-in-alt"></i>
+                登录系统
+            </button>
+
+            <div style="margin-top:16px; padding:10px 14px; background:rgba(255,255,255,0.15); border-radius:8px; font-size:0.8rem; color:rgba(255,255,255,0.85); text-align:center; border:1px solid rgba(255,255,255,0.2);">
+                演示账号：<strong>admin</strong> &nbsp;/&nbsp; 密码：<strong>admin123</strong>
+            </div>
+            
+            <div class="login-footer">
+                <p>吉林大学 · 计算机科学与技术学院</p>
+                <p><strong>毕业设计演示系统</strong> · 指导老师：张晋东 副教授</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主应用 -->
+    <div id="main-app" class="app-container">
+        <!-- 顶部导航栏 -->
+        <nav class="navbar">
+            <div class="navbar-content">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div>
+                        <div class="brand-text">NeuralFlow</div>
+                        <span class="brand-subtitle">AI Management</span>
+                    </div>
+                </div>
+                
+                <div class="navbar-actions">
+                    <button class="btn-outline" onclick="loadDemoData()">
+                        <i class="fas fa-magic"></i>
+                        演示数据
+                    </button>
+                    <div class="user-info" onclick="logout()">
+                        <div class="user-avatar">A</div>
+                        <div class="user-name">admin</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="nav-section">
+                <div class="nav-title">主要功能</div>
+                <div class="nav-item active" onclick="showSection('dashboard')">
+                    <div class="nav-icon"><i class="fas fa-tachometer-alt"></i></div>
+                    <div class="nav-text">系统仪表板</div>
+                </div>
+                <div class="nav-item" onclick="showSection('models')">
+                    <div class="nav-icon"><i class="fas fa-brain"></i></div>
+                    <div class="nav-text">AI模型管理</div>
+                    <div class="nav-badge">12</div>
+                </div>
+                <div class="nav-item" onclick="showSection('training')">
+                    <div class="nav-icon"><i class="fas fa-cogs"></i></div>
+                    <div class="nav-text">训练任务</div>
+                    <div class="nav-badge">5</div>
+                </div>
+                <div class="nav-item" onclick="showSection('deployment')">
+                    <div class="nav-icon"><i class="fas fa-rocket"></i></div>
+                    <div class="nav-text">部署管理</div>
+                    <div class="nav-badge">8</div>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-title">高级功能</div>
+                <div class="nav-item" onclick="showSection('workflow')">
+                    <div class="nav-icon"><i class="fas fa-project-diagram"></i></div>
+                    <div class="nav-text">工作流设计</div>
+                </div>
+                <div class="nav-item" onclick="showSection('monitoring')">
+                    <div class="nav-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="nav-text">系统监控</div>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-title">系统状态</div>
+                <div class="nav-item">
+                    <div class="nav-icon"><i class="fas fa-server"></i></div>
+                    <div class="nav-text">后端API</div>
+                    <div class="nav-badge" id="api-status">在线</div>
+                </div>
+                <div class="nav-item">
+                    <div class="nav-icon"><i class="fas fa-database"></i></div>
+                    <div class="nav-text">数据库</div>
+                    <div class="nav-badge">SQLite</div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 仪表板 -->
+            <section id="dashboard-section" class="animate-in">
+                <div class="page-header">
+                    <div class="page-title">
+                        <div class="page-title-icon">
+                            <i class="fas fa-tachometer-alt"></i>
+                        </div>
+                        <span>系统仪表板</span>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn-outline" onclick="refreshDashboard()">
+                            <i class="fas fa-sync-alt"></i>
+                            刷新
+                        </button>
+                        <button class="btn-primary" onclick="showNotification('仪表板数据已刷新')">
+                            <i class="fas fa-chart-line"></i>
+                            实时监控
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-brain"></i></div>
+                            <div class="stat-trend"><i class="fas fa-database"></i> 总数</div>
+                        </div>
+                        <div class="stat-value" id="model-count">—</div>
+                        <div class="stat-label">AI模型</div>
+                    </div>
+
+                    <div class="stat-card success">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-cogs"></i></div>
+                            <div class="stat-trend"><span id="active-tasks" style="font-size:0.8rem;">0</span> 运行中</div>
+                        </div>
+                        <div class="stat-value" id="task-count">—</div>
+                        <div class="stat-label">训练任务</div>
+                    </div>
+
+                    <div class="stat-card warning">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-rocket"></i></div>
+                            <div class="stat-trend"><span id="active-deploys" style="font-size:0.8rem;">0</span> 运行中</div>
+                        </div>
+                        <div class="stat-value" id="deployment-count">—</div>
+                        <div class="stat-label">部署服务</div>
+                    </div>
+
+                    <div class="stat-card dark">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-project-diagram"></i></div>
+                            <div class="stat-trend"><i class="fas fa-check"></i> 工作流</div>
+                        </div>
+                        <div class="stat-value" id="workflow-count">—</div>
+                        <div class="stat-label">工作流总数</div>
+                    </div>
+                </div>
+                
+                <!-- 快速操作 -->
+                <div class="chart-container">
+                    <div class="page-header mb-6">
+                        <div class="page-title">
+                            <i class="fas fa-bolt text-warning"></i>
+                            <span>快速操作</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-6">
+                        <button class="btn-primary p-6 rounded-lg flex flex-col items-center gap-4" onclick="createModel()">
+                            <i class="fas fa-plus-circle fa-2x"></i>
+                            <span class="font-semibold">新建模型</span>
+                        </button>
+                        <button class="btn-primary p-6 rounded-lg flex flex-col items-center gap-4" onclick="showSection('training')">
+                            <i class="fas fa-play-circle fa-2x"></i>
+                            <span class="font-semibold">训练任务</span>
+                        </button>
+                        <button class="btn-primary p-6 rounded-lg flex flex-col items-center gap-4" onclick="showSection('deployment')">
+                            <i class="fas fa-rocket fa-2x"></i>
+                            <span class="font-semibold">部署管理</span>
+                        </button>
+                        <button class="btn-primary p-6 rounded-lg flex flex-col items-center gap-4" onclick="showSection('workflow')">
+                            <i class="fas fa-code fa-2x"></i>
+                            <span class="font-semibold">低代码开发</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 模型管理 -->
+            <section id="models-section" class="d-none animate-in">
+                <div class="page-header">
+                    <div class="page-title">
+                        <div class="page-title-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <span>AI模型管理</span>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn-outline" onclick="loadModels()">
+                            <i class="fas fa-sync-alt"></i>
+                            刷新
+                        </button>
+                        <button class="btn-primary" onclick="createModel()">
+                            <i class="fas fa-plus"></i>
+                            新建模型
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="models-grid" id="models-container">
+                    <!-- 模型卡片将通过JavaScript动态生成 -->
+                </div>
+
+                <!-- 新建模型模态框 -->
+                <div id="create-model-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; overflow-y:auto; padding:20px 0;">
+                    <div style="background:#fff; border-radius:16px; padding:32px; width:480px; max-width:92vw; box-shadow:0 20px 40px rgba(0,0,0,0.2); max-height:90vh; overflow-y:auto;">
+                        <h3 style="margin:0 0 20px; font-size:1.25rem; font-weight:600;">新建 AI 模型</h3>
+                        <div style="margin-bottom:14px;">
+                            <label style="display:block; margin-bottom:5px; font-size:0.875rem; font-weight:500; color:#374151;">模型名称 <span style="color:#EF4444;">*</span></label>
+                            <input id="model-name-input" type="text" placeholder="例如：图像分类ResNet50" style="width:100%; padding:10px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.875rem; box-sizing:border-box;" />
+                        </div>
+                        <div style="margin-bottom:14px;">
+                            <label style="display:block; margin-bottom:5px; font-size:0.875rem; font-weight:500; color:#374151;">模型描述</label>
+                            <textarea id="model-desc-input" placeholder="简短描述模型用途" rows="2" style="width:100%; padding:10px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.875rem; box-sizing:border-box; resize:none;"></textarea>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
+                            <div>
+                                <label style="display:block; margin-bottom:5px; font-size:0.875rem; font-weight:500; color:#374151;">训练框架</label>
+                                <select id="model-framework-input" style="width:100%; padding:10px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.875rem; box-sizing:border-box;">
+                                    <option value="pytorch">PyTorch</option>
+                                    <option value="tensorflow">TensorFlow</option>
+                                    <option value="paddlepaddle">PaddlePaddle</option>
+                                    <option value="sklearn">Scikit-Learn</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display:block; margin-bottom:5px; font-size:0.875rem; font-weight:500; color:#374151;">模型类型</label>
+                                <select id="model-type-input" style="width:100%; padding:10px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.875rem; box-sizing:border-box;">
+                                    <option value="classification">图像分类</option>
+                                    <option value="detection">目标检测</option>
+                                    <option value="nlp">自然语言处理</option>
+                                    <option value="segmentation">图像分割</option>
+                                    <option value="regression">回归预测</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:24px;">
+                            <button onclick="closeCreateModelModal()" style="padding:10px 20px; border:1px solid #D1D5DB; border-radius:8px; background:#fff; cursor:pointer; font-size:0.875rem;">取消</button>
+                            <button onclick="submitCreateModel()" style="padding:10px 20px; border:none; border-radius:8px; background:#6366F1; color:#fff; cursor:pointer; font-size:0.875rem; font-weight:500;">创建模型</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 训练任务 -->
+            <section id="training-section" class="d-none animate-in">
+                <div class="page-header">
+                    <div class="page-title">
+                        <div class="page-title-icon"><i class="fas fa-cogs"></i></div>
+                        <span>训练任务管理</span>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn-outline" onclick="loadTasks()"><i class="fas fa-sync-alt"></i> 刷新</button>
+                        <button class="btn-primary" onclick="createTrainingTask()"><i class="fas fa-plus"></i> 新建任务</button>
+                    </div>
+                </div>
+
+                <!-- 统计卡片 -->
+                <div id="train-stats" style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px;"></div>
+
+                <div class="table-container" style="overflow-x:auto;">
+                    <div class="table-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <div class="table-title"><i class="fas fa-tasks"></i> 训练任务列表</div>
+                        <div class="table-search" style="display:flex; gap:8px; align-items:center;">
+                            <input id="task-search" type="text" placeholder="搜索任务名称/模型..." oninput="filterTasks()" style="padding:6px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.85rem; width:200px;" />
+                            <select id="task-status-filter" onchange="filterTasks()" style="padding:6px 10px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.85rem;">
+                                <option value="">全部状态</option>
+                                <option value="running">运行中</option>
+                                <option value="pending">等待中</option>
+                                <option value="completed">已完成</option>
+                                <option value="failed">失败</option>
+                                <option value="stopped">已停止</option>
+                            </select>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="hide-mobile">任务ID</th>
+                                <th>任务名称</th>
+                                <th class="hide-mobile">所属模型</th>
+                                <th>状态</th>
+                                <th style="min-width:160px;">训练进度</th>
+                                <th class="hide-mobile">耗时</th>
+                                <th class="hide-mobile">创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tasks-container"></tbody>
+                    </table>
+                    <div id="task-pagination"></div>
+                </div>
+
+                <!-- 训练结果详情模态框 -->
+                <div id="task-detail-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; overflow-y:auto; padding:20px 0;">
+                    <div style="background:#fff; border-radius:16px; padding:32px; width:560px; max-width:94vw; box-shadow:0 20px 40px rgba(0,0,0,0.2); max-height:90vh; overflow-y:auto;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                            <h3 style="margin:0; font-size:1.2rem; font-weight:600;">训练任务详情</h3>
+                            <button onclick="document.getElementById('task-detail-modal').style.display='none'" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:#9CA3AF; line-height:1;">×</button>
+                        </div>
+                        <div id="task-detail-content"></div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- 部署管理 -->
+            <section id="deployment-section" class="d-none animate-in">
+                <div class="page-header">
+                    <div class="page-title">
+                        <div class="page-title-icon"><i class="fas fa-rocket"></i></div>
+                        <span>部署管理</span>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn-outline" onclick="loadDeployments()"><i class="fas fa-sync-alt"></i> 刷新</button>
+                        <button class="btn-primary" onclick="createDeployment()"><i class="fas fa-plus"></i> 新建部署</button>
+                    </div>
+                </div>
+
+                <!-- 统计卡片 -->
+                <div id="deploy-stats" style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px;"></div>
+
+                <div class="table-container" style="overflow-x:auto;">
+                    <div class="table-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <div class="table-title"><i class="fas fa-server"></i> 部署服务列表</div>
+                        <div class="table-search" style="display:flex; gap:8px; align-items:center;">
+                            <input id="deploy-search" type="text" placeholder="搜索服务名称/模型..." oninput="filterDeployments()" style="padding:6px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.85rem; width:200px;" />
+                            <select id="deploy-status-filter" onchange="filterDeployments()" style="padding:6px 10px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.85rem;">
+                                <option value="">全部状态</option>
+                                <option value="running">运行中</option>
+                                <option value="pending">部署中</option>
+                                <option value="stopped">已停止</option>
+                                <option value="failed">失败</option>
+                            </select>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="hide-mobile">部署ID</th>
+                                <th>服务名称</th>
+                                <th class="hide-mobile">所属模型</th>
+                                <th>状态</th>
+                                <th class="hide-mobile">健康状态</th>
+                                <th>实例数</th>
+                                <th class="hide-mobile">调用次数</th>
+                                <th class="hide-mobile">访问端点</th>
+                                <th class="hide-mobile">部署时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="deployments-container"></tbody>
+                    </table>
+                    <div id="deploy-pagination"></div>
+                </div>
+
+                <!-- 部署创建模态框 -->
+
+                <!-- 扩缩容模态框 -->
+                <div id="scale-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; overflow-y:auto; padding:20px 0;">
+                    <div style="background:#fff; border-radius:16px; padding:28px; width:340px; max-width:90vw; box-shadow:0 20px 40px rgba(0,0,0,0.2); max-height:90vh; overflow-y:auto;">
+                        <h3 style="margin:0 0 16px; font-size:1.1rem; font-weight:600;">调整实例数量</h3>
+                        <div style="margin-bottom:16px;">
+                            <label style="display:block; margin-bottom:6px; font-size:0.875rem; font-weight:500; color:#374151;">新实例数</label>
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <button onclick="scaleAdjust(-1)" style="width:36px; height:36px; border:1px solid #D1D5DB; border-radius:8px; background:#fff; cursor:pointer; font-size:1.2rem; font-weight:600;">−</button>
+                                <span id="scale-count" style="font-size:1.5rem; font-weight:700; color:#6366F1; min-width:40px; text-align:center;">1</span>
+                                <button onclick="scaleAdjust(1)" style="width:36px; height:36px; border:1px solid #D1D5DB; border-radius:8px; background:#fff; cursor:pointer; font-size:1.2rem; font-weight:600;">+</button>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
+                            <button onclick="closeScaleModal()" style="padding:8px 18px; border:1px solid #D1D5DB; border-radius:8px; background:#fff; cursor:pointer; font-size:0.875rem;">取消</button>
+                            <button onclick="submitScale()" style="padding:8px 18px; border:none; border-radius:8px; background:#6366F1; color:#fff; cursor:pointer; font-size:0.875rem; font-weight:500;">确认</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 选择模型部署模态框 -->
+                <div id="model-picker-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; overflow-y:auto; padding:20px 0;">
+                    <div style="background:#fff; border-radius:16px; padding:28px; width:480px; max-width:92vw; box-shadow:0 20px 40px rgba(0,0,0,0.2); max-height:80vh; display:flex; flex-direction:column;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-shrink:0;">
+                            <h3 style="margin:0; font-size:1.1rem; font-weight:600;">选择要部署的模型</h3>
+                            <button onclick="closeModelPickerModal()" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:#9CA3AF;">×</button>
+                        </div>
+                        <div id="model-picker-list" style="overflow-y:auto; flex:1;"></div>
+                    </div>
+                </div>
+            </section>
+            <section id="workflow-section" class="d-none animate-in">
+                <div class="page-header">
+                    <div class="page-title">
+                        <div class="page-title-icon">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <span>可视化工作流设计器</span>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn-outline" id="wf-tab-list-btn" onclick="switchWfTab('list')">
+                            <i class="fas fa-list"></i> 工作流列表
+                        </button>
+                        <button class="btn-primary" id="wf-tab-designer-btn" onclick="switchWfTab('designer')">
+                            <i class="fas fa-pencil-ruler"></i> 设计器
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 工作流列表 -->
+                <div id="wf-list-panel">
+                    <div style="display:flex; justify-content:flex-end; margin-bottom:16px;">
+                        <button class="btn-primary" onclick="newWorkflow()"><i class="fas fa-plus"></i> 新建工作流</button>
+                    </div>
+                    <div id="wf-cards" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:16px;">
+                        <div style="text-align:center; padding:40px; color:#9CA3AF; grid-column:1/-1;">加载中...</div>
+                    </div>
+                </div>
+
+                <!-- 设计器面板 -->
+                <div id="wf-designer-panel" style="display:none;">
+                    <div style="display:flex; gap:0; height:520px; border:1px solid #E5E7EB; border-radius:12px; overflow:hidden;">
+                        <!-- 左侧组件面板 -->
+                        <div style="width:180px; background:#F9FAFB; border-right:1px solid #E5E7EB; padding:16px; overflow-y:auto; flex-shrink:0;">
+                            <div style="font-weight:600; font-size:0.875rem; margin-bottom:12px; color:#374151;">组件库</div>
+                            <div style="font-size:0.75rem; color:#6B7280; margin-bottom:8px;">数据输入</div>
+                            <div class="wf-node-btn" data-type="data_input" data-label="数据输入" onclick="addWfNode('data_input','数据输入','#3B82F6')" style="background:#EFF6FF; border:1px solid #BFDBFE; color:#1D4ED8; padding:8px 10px; border-radius:8px; margin-bottom:6px; cursor:pointer; font-size:0.8rem; text-align:center;">📊 数据输入</div>
+                            <div class="wf-node-btn" data-type="data_transform" data-label="数据变换" onclick="addWfNode('data_transform','数据变换','#3B82F6')" style="background:#EFF6FF; border:1px solid #BFDBFE; color:#1D4ED8; padding:8px 10px; border-radius:8px; margin-bottom:12px; cursor:pointer; font-size:0.8rem; text-align:center;">🔄 数据变换</div>
+
+                            <div style="font-size:0.75rem; color:#6B7280; margin-bottom:8px;">AI模型</div>
+                            <div class="wf-node-btn" onclick="addWfNode('ai_model','AI推理','#8B5CF6')" style="background:#F5F3FF; border:1px solid #DDD6FE; color:#6D28D9; padding:8px 10px; border-radius:8px; margin-bottom:6px; cursor:pointer; font-size:0.8rem; text-align:center;">🤖 AI推理</div>
+                            <div class="wf-node-btn" onclick="addWfNode('ai_train','模型训练','#8B5CF6')" style="background:#F5F3FF; border:1px solid #DDD6FE; color:#6D28D9; padding:8px 10px; border-radius:8px; margin-bottom:12px; cursor:pointer; font-size:0.8rem; text-align:center;">🧠 模型训练</div>
+
+                            <div style="font-size:0.75rem; color:#6B7280; margin-bottom:8px;">处理器</div>
+                            <div class="wf-node-btn" onclick="addWfNode('processor','过滤器','#F59E0B')" style="background:#FFFBEB; border:1px solid #FDE68A; color:#92400E; padding:8px 10px; border-radius:8px; margin-bottom:6px; cursor:pointer; font-size:0.8rem; text-align:center;">⚙️ 过滤器</div>
+                            <div class="wf-node-btn" onclick="addWfNode('aggregator','聚合器','#F59E0B')" style="background:#FFFBEB; border:1px solid #FDE68A; color:#92400E; padding:8px 10px; border-radius:8px; margin-bottom:12px; cursor:pointer; font-size:0.8rem; text-align:center;">📦 聚合器</div>
+
+                            <div style="font-size:0.75rem; color:#6B7280; margin-bottom:8px;">输出</div>
+                            <div class="wf-node-btn" onclick="addWfNode('output','结果输出','#10B981')" style="background:#ECFDF5; border:1px solid #A7F3D0; color:#065F46; padding:8px 10px; border-radius:8px; margin-bottom:6px; cursor:pointer; font-size:0.8rem; text-align:center;">📤 结果输出</div>
+                            <div class="wf-node-btn" onclick="addWfNode('notify','通知发送','#10B981')" style="background:#ECFDF5; border:1px solid #A7F3D0; color:#065F46; padding:8px 10px; border-radius:8px; margin-bottom:6px; cursor:pointer; font-size:0.8rem; text-align:center;">🔔 通知发送</div>
+                        </div>
+
+                        <!-- 中间画布 -->
+                        <div style="flex:1; position:relative; overflow:hidden; background:#FAFAFA;">
+                            <svg id="wf-svg" style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1;"></svg>
+                            <div id="wf-canvas" style="position:absolute; top:0; left:0; width:100%; height:100%;">
+                                <div id="wf-canvas-hint" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; color:#D1D5DB; pointer-events:none;">
+                                    <i class="fas fa-arrow-left" style="font-size:2rem; margin-bottom:12px; display:block;"></i>
+                                    <div style="font-size:1rem; font-weight:600;">点击左侧组件添加节点</div>
+                                    <div style="font-size:0.8rem; margin-top:4px;">节点可拖动 · 点击右侧 <span style="background:#6366F1; color:#fff; padding:1px 6px; border-radius:8px; font-size:0.7rem;">●</span> 端口连线</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右侧属性面板 -->
+                        <div id="wf-props-panel" style="width:200px; background:#F9FAFB; border-left:1px solid #E5E7EB; padding:16px; overflow-y:auto; flex-shrink:0;">
+                            <div style="font-weight:600; font-size:0.875rem; margin-bottom:12px; color:#374151;">属性面板</div>
+                            <div id="wf-props-content" style="color:#9CA3AF; font-size:0.8rem;">点击节点查看属性</div>
+                        </div>
+                    </div>
+
+                    <!-- 底部工具栏 -->
+                    <div style="display:flex; gap:12px; margin-top:16px; align-items:center;">
+                        <input id="wf-name-input" type="text" placeholder="工作流名称" style="flex:1; padding:10px 14px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.875rem;" value="新建工作流" />
+                        <button class="btn-outline" onclick="clearWfCanvas()"><i class="fas fa-trash"></i> 清空</button>
+                        <button class="btn-outline" onclick="saveCurrentWorkflow()"><i class="fas fa-save"></i> 保存</button>
+                        <button class="btn-primary" onclick="runCurrentWorkflow()"><i class="fas fa-play"></i> 运行</button>
+                        <button class="btn-outline" onclick="switchWfTab('list')"><i class="fas fa-list"></i> 返回列表</button>
+                    </div>
+
+                    <!-- 执行状态面板 -->
+                    <div id="wf-exec-panel" style="display:none; margin-top:16px; background:#F9FAFB; border:1px solid #E5E7EB; border-radius:12px; padding:16px;">
+                        <div style="font-weight:600; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+                            <span><i class="fas fa-running"></i> 执行状态</span>
+                            <span id="wf-exec-status-badge" style="padding:4px 12px; border-radius:999px; font-size:0.8rem; background:#E5E7EB; color:#374151;">等待中</span>
+                        </div>
+                        <div style="background:#E5E7EB; border-radius:999px; height:8px; margin-bottom:12px;">
+                            <div id="wf-exec-progress" style="background:#6366F1; height:8px; border-radius:999px; width:0%; transition:width 0.4s;"></div>
+                        </div>
+                        <div id="wf-exec-log" style="font-family:monospace; font-size:0.85rem; background:#1E293B; color:#86EFAC; padding:16px; border-radius:8px; max-height:180px; overflow-y:auto; white-space:pre-wrap; line-height:1.6;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 系统监控 -->
+            <section id="monitoring-section" class="d-none animate-in">
+                <div class="page-header">
+                    <div class="page-title">
+                        <div class="page-title-icon"><i class="fas fa-chart-line"></i></div>
+                        <span>系统监控</span>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn-outline" onclick="loadMonitoring()"><i class="fas fa-sync"></i> 刷新</button>
+                    </div>
+                </div>
+
+                <!-- 统计卡片 -->
+                <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px;">
+                    <div style="background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+                        <div style="font-size:0.8rem; color:#6B7280; margin-bottom:8px;">CPU 使用率</div>
+                        <div id="mon-cpu-val" style="font-size:1.8rem; font-weight:700; color:#6366F1; margin-bottom:8px;">--</div>
+                        <div style="background:#E5E7EB; border-radius:999px; height:6px;">
+                            <div id="mon-cpu-bar" style="background:#6366F1; height:6px; border-radius:999px; width:0%; transition:width 0.5s;"></div>
+                        </div>
+                    </div>
+                    <div style="background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+                        <div style="font-size:0.8rem; color:#6B7280; margin-bottom:8px;">内存使用率</div>
+                        <div id="mon-mem-val" style="font-size:1.8rem; font-weight:700; color:#10B981; margin-bottom:8px;">--</div>
+                        <div style="background:#E5E7EB; border-radius:999px; height:6px;">
+                            <div id="mon-mem-bar" style="background:#10B981; height:6px; border-radius:999px; width:0%; transition:width 0.5s;"></div>
+                        </div>
+                    </div>
+                    <div style="background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+                        <div style="font-size:0.8rem; color:#6B7280; margin-bottom:8px;">磁盘使用率</div>
+                        <div id="mon-disk-val" style="font-size:1.8rem; font-weight:700; color:#F59E0B; margin-bottom:8px;">--</div>
+                        <div style="background:#E5E7EB; border-radius:999px; height:6px;">
+                            <div id="mon-disk-bar" style="background:#F59E0B; height:6px; border-radius:999px; width:0%; transition:width 0.5s;"></div>
+                        </div>
+                    </div>
+                    <div style="background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+                        <div style="font-size:0.8rem; color:#6B7280; margin-bottom:8px;">网络 I/O (MB/s)</div>
+                        <div id="mon-net-val" style="font-size:1.5rem; font-weight:700; color:#EF4444; margin-bottom:8px;">--</div>
+                        <div style="font-size:0.75rem; color:#9CA3AF;">↓ <span id="mon-net-in">0</span> / ↑ <span id="mon-net-out">0</span></div>
+                    </div>
+                </div>
+
+                <!-- 折线图 -->
+                <div style="background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.08); margin-bottom:24px;">
+                    <div style="font-weight:600; margin-bottom:16px; display:flex; align-items:center; gap:16px;">
+                        <span>历史趋势</span>
+                        <span style="font-size:0.75rem; color:#9CA3AF; font-weight:400;">最近60次采样，每10秒更新</span>
+                        <span style="font-size:0.75rem; color:#6366F1;">— CPU</span>
+                        <span style="font-size:0.75rem; color:#10B981;">— 内存</span>
+                    </div>
+                    <canvas id="mon-chart" style="width:100%; height:180px;" height="180"></canvas>
+                </div>
+
+                <!-- 两列：部署健康 + 系统信息 -->
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                    <div style="background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+                        <div style="font-weight:600; margin-bottom:16px;">部署健康状态</div>
+                        <table style="width:100%; font-size:0.8rem; border-collapse:collapse;">
+                            <thead><tr style="text-align:left; color:#6B7280; border-bottom:1px solid #E5E7EB;">
+                                <th style="padding:6px 8px;">名称</th>
+                                <th style="padding:6px 8px;">状态</th>
+                                <th style="padding:6px 8px;">健康</th>
+                                <th style="padding:6px 8px;">实例</th>
+                            </tr></thead>
+                            <tbody id="mon-deployments"></tbody>
+                        </table>
+                    </div>
+                    <div style="background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+                        <div style="font-weight:600; margin-bottom:16px;">系统服务状态</div>
+                        <div id="mon-sysinfo" style="display:grid; gap:12px;"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ===== 全局模态框（在所有 section 外部，始终可用）===== -->
+
+        <!-- 启动训练任务 -->
+        <div id="create-task-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; overflow-y:auto; padding:20px 0;">
+            <div style="background:#fff; border-radius:16px; padding:32px; width:420px; max-width:92vw; box-shadow:0 20px 40px rgba(0,0,0,0.2); max-height:90vh; overflow-y:auto;">
+                <h3 style="margin:0 0 20px; font-size:1.25rem; font-weight:600;">启动训练任务</h3>
+                <div style="margin-bottom:14px;">
+                    <label style="display:block; margin-bottom:5px; font-size:0.875rem; font-weight:500; color:#374151;">任务名称 <span style="color:#EF4444;">*</span></label>
+                    <input id="task-name-input" type="text" placeholder="例如：ResNet50训练-v1" style="width:100%; padding:10px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.875rem; box-sizing:border-box;" />
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
+                    <div>
+                        <label style="display:block; margin-bottom:5px; font-size:0.875rem; font-weight:500; color:#374151;">训练轮数</label>
+                        <input id="task-epochs-input" type="number" value="10" min="1" max="100" style="width:100%; padding:10px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.875rem; box-sizing:border-box;" />
+                    </div>
+                    <div>
+                        <label style="display:block; margin-bottom:5px; font-size:0.875rem; font-weight:500; color:#374151;">GPU数量</label>
+                        <select id="task-gpu-input" style="width:100%; padding:10px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.875rem; box-sizing:border-box;">
+                            <option value="0">不使用GPU</option>
+                            <option value="1" selected>1 GPU</option>
+                            <option value="2">2 GPU</option>
+                            <option value="4">4 GPU</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
+                    <div>
+                        <label style="display:block; margin-bottom:5px; font-size:0.875rem; font-weight:500; color:#374151;">训练算法</label>
+                        <select id="task-algorithm-input" style="width:100%; padding:10px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.875rem; box-sizing:border-box;">
+                            <option value="random_forest">随机森林</option>
+                            <option value="gradient_boosting">梯度提升树</option>
+                            <option value="mlp">神经网络 (MLP)</option>
+                            <option value="svm">支持向量机 (SVM)</option>
+                            <option value="knn">K近邻 (KNN)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block; margin-bottom:5px; font-size:0.875rem; font-weight:500; color:#374151;">内置数据集</label>
+                        <select id="task-builtin-dataset" style="width:100%; padding:10px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.875rem; box-sizing:border-box;">
+                            <option value="iris">Iris（鸢尾花，分类）</option>
+                            <option value="wine">Wine（葡萄酒，分类）</option>
+                            <option value="breast_cancer">Breast Cancer（乳腺癌，分类）</option>
+                            <option value="diabetes">Diabetes（糖尿病，回归）</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-bottom:14px;">
+                    <label style="display:block; margin-bottom:5px; font-size:0.875rem; font-weight:500; color:#374151;">自定义数据集（可选，覆盖内置）</label>
+                    <input id="task-dataset-input" type="file" accept=".csv" style="width:100%; padding:8px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.875rem; box-sizing:border-box; background:#F9FAFB;" />
+                    <div style="font-size:0.78rem; color:#9CA3AF; margin-top:4px; display:flex; justify-content:space-between; align-items:center;">
+                        <span>CSV格式，最后一列为标签列。</span>
+                        <a href="#" style="color:#6366F1; font-size:0.78rem; white-space:nowrap; margin-left:8px;" onclick="event.preventDefault(); downloadSampleDataset();">下载示例CSV</a>
+                    </div>
+                    <div id="dataset-upload-status" style="font-size:0.8rem; margin-top:4px;"></div>
+                </div>
+                <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:24px;">
+                    <button onclick="closeCreateTaskModal()" style="padding:10px 20px; border:1px solid #D1D5DB; border-radius:8px; background:#fff; cursor:pointer; font-size:0.875rem;">取消</button>
+                    <button onclick="submitCreateTask()" style="padding:10px 20px; border:none; border-radius:8px; background:#6366F1; color:#fff; cursor:pointer; font-size:0.875rem; font-weight:500;">启动训练</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 部署模型 -->
+        <div id="deploy-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; overflow-y:auto; padding:20px 0;">
+            <div style="background:#fff; border-radius:16px; padding:32px; width:400px; max-width:90vw; box-shadow:0 20px 40px rgba(0,0,0,0.2); max-height:90vh; overflow-y:auto;">
+                <h3 style="margin:0 0 20px; font-size:1.25rem; font-weight:600;">部署模型</h3>
+                <div style="margin-bottom:16px;">
+                    <label style="display:block; margin-bottom:6px; font-size:0.875rem; font-weight:500; color:#374151;">服务名称 <span style="color:#EF4444;">*</span></label>
+                    <input id="deploy-name" type="text" placeholder="例如：图像分类服务" style="width:100%; padding:10px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.875rem; box-sizing:border-box;" />
+                </div>
+                <div style="margin-bottom:16px;">
+                    <label style="display:block; margin-bottom:6px; font-size:0.875rem; font-weight:500; color:#374151;">实例数量</label>
+                    <select id="deploy-replicas" style="width:100%; padding:10px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.875rem; box-sizing:border-box;">
+                        <option value="1">1 实例（轻量）</option>
+                        <option value="2">2 实例（标准）</option>
+                        <option value="3">3 实例（高可用）</option>
+                    </select>
+                </div>
+                <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:24px;">
+                    <button onclick="closeDeployModal()" style="padding:10px 20px; border:1px solid #D1D5DB; border-radius:8px; background:#fff; cursor:pointer; font-size:0.875rem;">取消</button>
+                    <button onclick="confirmDeploy()" style="padding:10px 20px; border:none; border-radius:8px; background:#6366F1; color:#fff; cursor:pointer; font-size:0.875rem; font-weight:500;">确认部署</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 确认操作 -->
+        <div id="confirm-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:10000; align-items:center; justify-content:center;">
+            <div style="background:#fff; border-radius:16px; padding:28px; width:360px; max-width:90vw; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+                    <div id="confirm-icon" style="width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.2rem; background:#FEF2F2; color:#EF4444;">⚠️</div>
+                    <div>
+                        <div id="confirm-title" style="font-weight:600; font-size:1rem; color:#111827;">确认操作</div>
+                        <div id="confirm-msg" style="font-size:0.85rem; color:#6B7280; margin-top:2px;"></div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end;">
+                    <button onclick="closeConfirm()" style="padding:8px 18px; border:1px solid #D1D5DB; border-radius:8px; background:#fff; cursor:pointer; font-size:0.875rem;">取消</button>
+                    <button id="confirm-ok-btn" onclick="confirmOk()" style="padding:8px 18px; border:none; border-radius:8px; background:#EF4444; color:#fff; cursor:pointer; font-size:0.875rem; font-weight:500;">确认</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 推理测试弹窗 -->
+        <div id="predict-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:10000; align-items:center; justify-content:center;">
+            <div style="background:#fff; border-radius:16px; padding:32px; width:480px; max-width:92vw; max-height:90vh; overflow-y:auto; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+                    <h3 style="margin:0; font-size:1.2rem; font-weight:600;"><i class="fas fa-flask" style="color:#6366F1; margin-right:8px;"></i>推理测试</h3>
+                    <button onclick="closePredictModal()" style="border:none; background:none; cursor:pointer; font-size:1.2rem; color:#9CA3AF;">✕</button>
+                </div>
+                <div style="margin-bottom:4px; font-size:0.85rem; color:#6B7280;" id="predict-deploy-name"></div>
+                <div style="margin-bottom:16px;">
+                    <label style="display:block; margin-bottom:6px; font-size:0.875rem; font-weight:500; color:#374151;">输入特征值</label>
+                    <textarea id="predict-input" rows="3" placeholder="输入逗号分隔的特征值，例如：5.1, 3.5, 1.4, 0.2" style="width:100%; padding:10px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:0.875rem; box-sizing:border-box; resize:vertical; font-family:monospace;"></textarea>
+                    <div id="predict-feature-hint" style="font-size:0.78rem; color:#9CA3AF; margin-top:4px;"></div>
+                </div>
+                <div style="display:flex; gap:12px; justify-content:flex-end; margin-bottom:20px;">
+                    <button onclick="closePredictModal()" style="padding:10px 20px; border:1px solid #D1D5DB; border-radius:8px; background:#fff; cursor:pointer; font-size:0.875rem;">取消</button>
+                    <button onclick="submitPredict()" style="padding:10px 20px; border:none; border-radius:8px; background:#6366F1; color:#fff; cursor:pointer; font-size:0.875rem; font-weight:500;"><i class="fas fa-play"></i> 运行推理</button>
+                </div>
+                <div id="predict-result" style="display:none; background:#F8FAFC; border-radius:12px; padding:20px; border:1px solid #E2E8F0;">
+                    <div style="font-size:0.875rem; font-weight:600; color:#374151; margin-bottom:12px;">推理结果</div>
+                    <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+                        <div style="font-size:0.85rem; color:#6B7280;">预测类别：</div>
+                        <div id="predict-label" style="font-size:1.1rem; font-weight:700; color:#6366F1;"></div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+                        <div style="font-size:0.85rem; color:#6B7280;">置信度：</div>
+                        <div id="predict-confidence" style="font-size:1rem; font-weight:600; color:#10B981;"></div>
+                    </div>
+                    <div style="font-size:0.85rem; font-weight:500; color:#374151; margin-bottom:8px;">各类别概率：</div>
+                    <div id="predict-probabilities"></div>
+                </div>
+                <div id="predict-error" style="display:none; background:#FEF2F2; border-radius:8px; padding:12px; color:#EF4444; font-size:0.85rem; margin-top:8px;"></div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-logo">NeuralFlow</div>
+                    <div class="footer-info">
+                        分布式人工智能端到端管理平台 | 吉林大学计算机科学与技术学院
+                    </div>
+                </div>
+                <div class="footer-info text-right">
+                    <div>设计者：学生姓名</div>
+                    <div>指导老师：张晋东 副教授</div>
+                    <div>机器视觉与智能控制研究室</div>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- 脚本 -->
+    <script src="main.js"></script>
+
+</body>
+</html>
